@@ -13,21 +13,23 @@ import { Field } from './ui';
  * came back, and hold the chosen row until it is cleared.
  */
 export function CustomerPicker({
-  value, onChange, label = 'Customer', required, hint,
+  value, onChange, label = 'Customer', required, hint, path = '/customers',
 }: {
   value: Customer | null;
   onChange: (c: Customer | null) => void;
   label?: string;
   required?: boolean;
   hint?: string;
+  /** '/service/customers' searches every active customer with identifying fields only (service desk). */
+  path?: string;
 }) {
   const [term, setTerm] = useState('');
   const search = term.trim();
 
   const results = useQuery({
-    queryKey: ['customer-search', search],
+    queryKey: ['customer-search', path, search],
     enabled: !value && search.length >= 2,
-    queryFn: () => api.get<Page<Customer>>('/customers', { q: search, limit: 20, active: 'true' }),
+    queryFn: () => api.get<Page<Customer>>(path, path === '/customers' ? { q: search, limit: 20, active: 'true' } : { q: search, limit: 20 }),
     select: (r) => r.data,
   });
 

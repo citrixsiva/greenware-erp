@@ -24,6 +24,17 @@ const Products = lazy(() => import('./pages/Products'));
 const Reports = lazy(() => import('./pages/Reports'));
 const Approvals = lazy(() => import('./pages/Approvals'));
 const Admin = lazy(() => import('./pages/Admin'));
+const Tickets = lazy(() => import('./pages/Tickets'));
+const TicketDetail = lazy(() => import('./pages/TicketDetail'));
+const Contracts = lazy(() => import('./pages/Contracts'));
+const ContractDetailPage = lazy(() => import('./pages/Contracts').then((m) => ({ default: m.ContractDetailPage })));
+const Licences = lazy(() => import('./pages/Licences'));
+const LicenceDetailPage = lazy(() => import('./pages/Licences').then((m) => ({ default: m.LicenceDetailPage })));
+const Vendors = lazy(() => import('./pages/Vendors'));
+const Knowledge = lazy(() => import('./pages/Knowledge'));
+const KbArticle = lazy(() => import('./pages/Knowledge').then((m) => ({ default: m.KbArticle })));
+const KbEditor = lazy(() => import('./pages/Knowledge').then((m) => ({ default: m.KbEditor })));
+const SlaSettings = lazy(() => import('./pages/SlaSettings'));
 
 /** The route renders only if the user holds the permission; otherwise a plain explanation, never a blank page. */
 function Gate({ perm, children }: { perm: string; children: ReactNode }) {
@@ -47,6 +58,7 @@ function Home() {
     ['technical_estimations.view', '/estimation'],
     ['quotations.view', '/quotations'],
     ['price_history.view', '/price-history'],
+    ['tickets.view', '/tickets'],
     ['customers.view', '/customers'],
     ['reports.view', '/reports'],
     ['admin.view', '/admin'],
@@ -88,6 +100,18 @@ export default function App() {
           <Route path="products" element={<Gate perm="products.view"><Products /></Gate>} />
           <Route path="reports" element={<Gate perm="reports.view"><Reports /></Gate>} />
           <Route path="approvals" element={<Gate perm="quotations.approve"><Approvals /></Gate>} />
+          <Route path="tickets" element={<Gate perm="tickets.view"><Tickets /></Gate>} />
+          <Route path="tickets/:id" element={<Gate perm="tickets.view"><TicketDetail /></Gate>} />
+          <Route path="contracts" element={<Gate perm="contracts.view"><Contracts /></Gate>} />
+          <Route path="contracts/:id" element={<Gate perm="contracts.view"><ContractDetailPage /></Gate>} />
+          <Route path="licences" element={<Gate perm="licences.view"><Licences /></Gate>} />
+          <Route path="licences/:id" element={<Gate perm="licences.view"><LicenceDetailPage /></Gate>} />
+          <Route path="vendors" element={<Gate perm="licences.view"><Vendors /></Gate>} />
+          <Route path="kb" element={<Gate perm="knowledge.view"><Knowledge /></Gate>} />
+          <Route path="kb/new" element={<Gate perm="knowledge.create"><KbEditor /></Gate>} />
+          <Route path="kb/:id" element={<Gate perm="knowledge.view"><KbArticle /></Gate>} />
+          <Route path="kb/:id/edit" element={<Gate perm="knowledge.edit"><KbEditor /></Gate>} />
+          <Route path="sla" element={<Gate perm="tickets.view"><SlaSettings /></Gate>} />
           <Route path="admin" element={<Gate perm="admin.view"><Admin /></Gate>} />
           <Route path="*" element={<EmptyState title="Page not found" hint="Use the navigation on the left." />} />
         </Route>

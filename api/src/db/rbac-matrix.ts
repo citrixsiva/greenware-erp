@@ -17,6 +17,8 @@ export const MODULES = [
   // borrowed `enquiries.*`, which meant marketing data was governed by sales
   // permissions and nobody could work leads without the sales pipeline too.
   'leads','campaigns','activities',
+  // Service desk, ported from Workora (005_itsm.sql).
+  'tickets','contracts','licences','knowledge',
 ] as const;
 export type ModuleCode = typeof MODULES[number];
 
@@ -46,6 +48,17 @@ export const MATRIX: Record<ModuleCode, Record<RoleCode, string>> = {
   leads:                { SUPER_ADMIN:'F/A', DIRECTOR:'R/A', SALES_MGR:'F/T', SALES:'F/O', PROCUREMENT:'N',   TECHNICAL:'N',   SBU_HEAD:'R/S', PM:'N',   ACCOUNTS:'N',   ADMIN:'N', MARKETING:'F/A' },
   campaigns:            { SUPER_ADMIN:'F/A', DIRECTOR:'R/A', SALES_MGR:'R/A', SALES:'R/A', PROCUREMENT:'N',   TECHNICAL:'N',   SBU_HEAD:'R/A', PM:'N',   ACCOUNTS:'R/A', ADMIN:'N', MARKETING:'F/A' },
   activities:           { SUPER_ADMIN:'F/A', DIRECTOR:'R/A', SALES_MGR:'W/T', SALES:'W/O', PROCUREMENT:'N',   TECHNICAL:'N',   SBU_HEAD:'R/S', PM:'W/O', ACCOUNTS:'N',   ADMIN:'N', MARKETING:'F/A' },
+  // Service desk. Engineers work their own SBU's queue (plus anything they
+  // are assigned elsewhere); heads run it and alone may cancel (approve).
+  // Sales reads the tickets of customers it account-manages, so a call from
+  // a customer is never news to its account manager. Contracts and licences
+  // are readable by every engineer, because entitlement is checked on every
+  // call; the money on them stays behind the field groups.
+  tickets:              { SUPER_ADMIN:'F/A', DIRECTOR:'R/A', SALES_MGR:'R/A', SALES:'R/O', PROCUREMENT:'N',   TECHNICAL:'W/S', SBU_HEAD:'F/S', PM:'R/O', ACCOUNTS:'R/A', ADMIN:'R/A', MARKETING:'N' },
+  contracts:            { SUPER_ADMIN:'F/A', DIRECTOR:'R/A', SALES_MGR:'W/A', SALES:'W/O', PROCUREMENT:'R/A', TECHNICAL:'R/A', SBU_HEAD:'R/A', PM:'R/A', ACCOUNTS:'W/A', ADMIN:'R/A', MARKETING:'N' },
+  licences:             { SUPER_ADMIN:'F/A', DIRECTOR:'R/A', SALES_MGR:'W/A', SALES:'W/O', PROCUREMENT:'W/A', TECHNICAL:'R/A', SBU_HEAD:'W/A', PM:'R/A', ACCOUNTS:'R/A', ADMIN:'R/A', MARKETING:'N' },
+  // Engineers write articles; a head (approve) publishes them.
+  knowledge:            { SUPER_ADMIN:'F/A', DIRECTOR:'R/A', SALES_MGR:'R/A', SALES:'R/A', PROCUREMENT:'R/A', TECHNICAL:'W/A', SBU_HEAD:'F/A', PM:'R/A', ACCOUNTS:'R/A', ADMIN:'R/A', MARKETING:'R/A' },
 };
 
 export const ACTIONS = ['view','create','edit','approve','export','delete'] as const;

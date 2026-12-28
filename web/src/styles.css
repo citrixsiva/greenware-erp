@@ -536,3 +536,15 @@ td .input--cell.w-sm { min-width: 64px; max-width: 90px; }
 .panel__body--flush > .notice { margin: var(--s3); }
 .subhead { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-top: 1px solid var(--line); background: var(--surface-2); }
 .subhead h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-2); }
+
+/* Service desk */
+ul.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+ul.plain li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+tr.muted td { color: var(--ink-3); }
+.kpis .kpi .v .pill { font-size: 13px; }
+.split--wide { grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); }
+@media (max-width: 1100px) { .split--wide { grid-template-columns: minmax(0, 1fr); } }
+.lede { font-size: 15px; color: var(--ink-2); margin: 0 0 var(--s3); }
+.kb-body { line-height: 1.6; max-width: 80ch; }
+.h3 { font-size: 13px; font-weight: 600; margin: 0 0 var(--s2); }
+.kv dd .sub { display: block; }

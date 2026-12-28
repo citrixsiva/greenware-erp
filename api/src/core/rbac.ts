@@ -53,6 +53,11 @@ export const FIELD_MAP: Record<string, Partial<Record<FieldGroup, string[]>>> = 
   customer_pos:         { supplier_cost: ['booked_cost'], margin: ['booked_gross_profit','booked_margin_pct'] },
   cost_price_points:    { supplier_cost: ['unit_cost','unit_cost_base'] },
   sell_price_points:    { supplier_cost: ['unit_cost'], margin: ['margin_pct'], sell_price: ['unit_price','discount_pct'] },
+  // Service desk: what we paid for a licence is cost; what the customer pays
+  // for a contract is the selling price. Engineers read both records daily
+  // for entitlement and see neither figure.
+  licences:             { supplier_cost: ['cost'] },
+  contracts:            { sell_price: ['annual_value'] },
 };
 
 export async function loadAuthCtx(userId: string): Promise<AuthCtx | null> {

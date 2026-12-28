@@ -15,6 +15,11 @@ const PATHS: Record<string, string> = {
   chevron: 'M6 3.5L10.5 8 6 12.5',
   download: 'M8 2.5v8M4.5 7.5L8 11l3.5-3.5M3 13.5h10',
   alert: 'M8 2.5l6 10.5H2zM8 7v3M8 11.5v.5',
+  ticket: 'M2 4.5h12v2a1.5 1.5 0 000 3v2H2v-2a1.5 1.5 0 000-3zM10 4.5v7',
+  contract: 'M4 2h8v12H4zM6 5h4M6 7.5h4M6 10h2',
+  key: 'M10 9.5a3 3 0 10-2.9-2.2L2.5 11.9V13.5h2v-1.5h1.5v-1.5h1.4l1.2-1.2A3 3 0 0010 9.5zM10.75 6.25h.01',
+  book: 'M3 3h4.5A1.5 1.5 0 019 4.5V14a1.5 1.5 0 00-1.5-1.5H3zM13 3H10.5A1.5 1.5 0 009 4.5V14a1.5 1.5 0 011.5-1.5H13z',
+  clock: 'M8 14A6 6 0 108 2a6 6 0 000 12zM8 5v3.5l2.5 1.5',
 };
 
 export function Icon({ name, size = 16 }: { name: keyof typeof PATHS | string; size?: number }) {

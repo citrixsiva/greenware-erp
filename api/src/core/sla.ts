@@ -138,3 +138,54 @@ export async function stopTimer(client: any, timerCode: string, entityType: stri
     [t.id, elapsed, slaState(elapsed, t.target_hours) === 'Breached' ? 'Breached' : 'Stopped']);
   return { elapsed, target: t.target_hours };
 }
+
+/**
+ * SLA hours between two instants for a coverage window. 24x7 cover counts
+ * every clock hour; 8x5 counts working hours on the calendar (Dubai, OD-18).
+ */
+export async function slaHoursBetween(
+  from: Date, to: Date, coverage: '8x5' | '24x7', calendarName = config.defaultCalendar,
+): Promise<number> {
+  if (to <= from) return 0;
+  if (coverage === '24x7') return Math.round(((to.getTime() - from.getTime()) / 3_600_000) * 100) / 100;
+  return workingHoursBetween(from, to, calendarName);
+}
+
+/**
+ * The instant `hours` SLA hours after `from` — the inverse of slaHoursBetween,
+ * used for due dates. Walks working windows day by day for 8x5 cover; plain
+ * clock arithmetic for 24x7.
+ */
+export async function addSlaHours(
+  from: Date, hours: number, coverage: '8x5' | '24x7', calendarName = config.defaultCalendar,
+): Promise<Date> {
+  if (hours <= 0) return new Date(from);
+  if (coverage === '24x7') return new Date(from.getTime() + hours * 3_600_000);
+  const { cal, holidays } = await loadCalendar(calendarName);
+  const tz = cal.timezone || 'UTC';
+  const startMin = hhmm(cal.day_start);
+  const endMin = hhmm(cal.day_end);
+  if (endMin <= startMin) return new Date(from);
+
+  let remaining = hours * 60;          // minutes still to place
+  let cursor = from.getTime();
+  // A ticket raised on a long weekend still needs an answer; 400 days of
+  // walking is far more than any target and stops a bad calendar spinning.
+  for (let guard = 0; guard < 800 && remaining > 0; guard++) {
+    const lp = localParts(cursor, tz);
+    if (cal.working_days.includes(lp.dow) && !holidays.has(lp.iso)) {
+      const dayStart = zonedToUtc(lp.y, lp.m, lp.d, startMin, tz);
+      const dayEnd = zonedToUtc(lp.y, lp.m, lp.d, endMin, tz);
+      const a = Math.max(dayStart, cursor);
+      if (dayEnd > a) {
+        const avail = (dayEnd - a) / 60_000;
+        if (avail >= remaining) return new Date(a + remaining * 60_000);
+        remaining -= avail;
+      }
+    }
+    // jump to local midnight of the next day
+    const next = zonedToUtc(lp.y, lp.m, lp.d, 24 * 60, tz);
+    cursor = Math.max(next, cursor + 60_000);
+  }
+  return new Date(cursor);
+}

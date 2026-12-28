@@ -34,6 +34,17 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     ],
   },
   {
+    label: 'Service desk',
+    items: [
+      { to: '/tickets', label: 'Tickets', icon: 'ticket', perm: 'tickets.view' },
+      { to: '/kb', label: 'Knowledge base', icon: 'book', perm: 'knowledge.view' },
+      { to: '/contracts', label: 'AMC contracts', icon: 'contract', perm: 'contracts.view' },
+      { to: '/licences', label: 'Licences', icon: 'key', perm: 'licences.view' },
+      { to: '/vendors', label: 'Vendors', icon: 'procurement', perm: 'licences.view' },
+      { to: '/sla', label: 'SLA targets', icon: 'clock', perm: 'tickets.view' },
+    ],
+  },
+  {
     label: 'Master data',
     items: [
       { to: '/customers', label: 'Customers', icon: 'enquiries', perm: 'customers.view' },

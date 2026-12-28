@@ -9,6 +9,9 @@ import { priceHistoryRoutes } from './price-history.js';
 import { dealDeskRoutes } from './dealdesk.js';
 import { reportRoutes } from './reports.js';
 import { adminRoutes } from './admin.js';
+import { ticketRoutes } from './tickets.js';
+import { serviceAssetRoutes } from './service-assets.js';
+import { knowledgeRoutes } from './knowledge.js';
 
 export async function registerModules(app: FastifyInstance) {
   await app.register(mastersRoutes);
@@ -21,4 +24,7 @@ export async function registerModules(app: FastifyInstance) {
   await app.register(dealDeskRoutes);
   await app.register(reportRoutes);
   await app.register(adminRoutes);
+  await app.register(ticketRoutes);
+  await app.register(serviceAssetRoutes);
+  await app.register(knowledgeRoutes);
 }
