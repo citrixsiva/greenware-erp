@@ -54,6 +54,7 @@ export function errorMessage(e: unknown): string {
 }
 
 let onUnauthorized: (() => void) | null = null;
+let reloading = false;
 export const setUnauthorizedHandler = (fn: (() => void) | null) => {
   onUnauthorized = fn;
 };
@@ -106,6 +107,13 @@ async function send<T>(method: string, path: string, opts: { query?: Query; body
   if (!res.ok) {
     const err = parsed?.error;
     if (res.status === 401 && path !== '/auth/login') onUnauthorized?.();
+    // The account was flagged (e.g. an admin issued a temporary password, or a
+    // deploy flagged shared passwords) while this tab was open. A reload asks
+    // /auth/me again, which shows the change-password screen instead of the app.
+    if (res.status === 403 && err?.code === 'password_change_required' && !reloading) {
+      reloading = true;
+      window.location.reload();
+    }
     throw new ApiError(
       res.status,
       err?.code ?? `http_${res.status}`,

@@ -4,6 +4,7 @@ import { useAuth, useCan } from './lib/auth';
 import { Shell } from './components/Shell';
 import { EmptyState, LoadingState } from './components/ui';
 import Login from './pages/Login';
+import ChangePassword, { ForcedPasswordChange } from './pages/ChangePassword';
 
 const Pipeline = lazy(() => import('./pages/Pipeline'));
 const Enquiries = lazy(() => import('./pages/Enquiries'));
@@ -72,6 +73,7 @@ function Protected() {
   const loc = useLocation();
   if (booting) return <div style={{ padding: 32 }}><LoadingState label="Restoring your session" /></div>;
   if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />;
+  if (user.mustChangePassword) return <ForcedPasswordChange />;
   return <Shell />;
 }
 
@@ -112,6 +114,7 @@ export default function App() {
           <Route path="kb/:id" element={<Gate perm="knowledge.view"><KbArticle /></Gate>} />
           <Route path="kb/:id/edit" element={<Gate perm="knowledge.edit"><KbEditor /></Gate>} />
           <Route path="sla" element={<Gate perm="tickets.view"><SlaSettings /></Gate>} />
+          <Route path="account/password" element={<ChangePassword />} />
           <Route path="admin" element={<Gate perm="admin.view"><Admin /></Gate>} />
           <Route path="*" element={<EmptyState title="Page not found" hint="Use the navigation on the left." />} />
         </Route>

@@ -8,6 +8,8 @@ interface AuthState {
   /** true while a stored token is being checked against /auth/me */
   booting: boolean;
   login(email: string, password: string): Promise<void>;
+  /** Changes the signed-in user's password; every other session of theirs ends. */
+  changePassword(currentPassword: string, newPassword: string): Promise<void>;
   logout(): void;
 }
 
@@ -52,7 +54,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [qc],
   );
 
-  const value = useMemo(() => ({ user, booting, login, logout }), [user, booting, login, logout]);
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    const res = await api.post<{ token: string; user: User }>('/auth/change-password', { currentPassword, newPassword });
+    tokenStore.set(res.token);
+    setUser(res.user);
+  }, []);
+
+  const value = useMemo(() => ({ user, booting, login, changePassword, logout }), [user, booting, login, changePassword, logout]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

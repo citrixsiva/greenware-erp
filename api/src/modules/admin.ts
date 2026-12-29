@@ -7,6 +7,7 @@ import { require_ } from '../core/rbac.js';
 import { audit } from '../core/audit.js';
 import { badRequest, notFound, forbidden, conflict } from '../core/errors.js';
 import type { AuthCtx, Scope } from '../core/types.js';
+import { issueTemporaryPassword } from '../core/auth.js';
 
 /* ------------------------------------------------------------------ */
 /* Shared helpers                                                      */
@@ -214,11 +215,16 @@ const auditQuery = z.object({
 const USER_SELECT = `
   SELECT u.id, u.email, u.display_name, u.is_active, u.last_login_at, u.created_at,
          e.id AS employee_id, e.full_name AS employee_name,
+         -- password status only: never the hash
+         (cred.value ? 'hash') AS has_password,
+         COALESCE((cred.value->>'mustChange')::boolean, false) AS must_change_password,
+         cred.value->>'changedAt' AS password_changed_at,
          COALESCE((SELECT json_agg(json_build_object('code', r.code, 'name', r.name) ORDER BY r.code)
                      FROM gw.user_roles ur JOIN gw.roles r ON r.id = ur.role_id
                     WHERE ur.user_id = u.id), '[]'::json) AS roles
     FROM gw.users u
     LEFT JOIN gw.employees e ON e.user_id = u.id
+    LEFT JOIN gw.settings cred ON cred.key = 'auth.local.' || u.id
    WHERE u.deleted_at IS NULL`;
 
 const SLA_SELECT = `
@@ -349,6 +355,28 @@ export async function adminRoutes(app: FastifyInstance) {
       return (await c.query(`${USER_SELECT} AND u.id = $1`, [id])).rows[0] as Row;
     }));
     return { data: row };
+  });
+
+  /**
+   * Give someone a temporary password: for a new account, or when a password
+   * is forgotten. It ends every session they hold and must be changed at
+   * their next sign-in. Shown once in the reply; never stored in clear.
+   */
+  app.post('/api/v1/admin/users/:id/temporary-password', async (req) => {
+    const ctx = req.auth;
+    const scope = require_(ctx, 'admin.edit');
+    const { id } = parse(idParams, req.params);
+    if (id === ctx.userId) {
+      throw badRequest('use_change_password', 'To change your own password use Change password in your account menu.');
+    }
+    const pw = await guarded(() => tx(txCtx(ctx, scope), async (c) => {
+      const u = (await c.query(`SELECT id, is_active FROM gw.users WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`, [id])).rows[0] as Row | undefined;
+      if (!u) throw notFound('User');
+      if (!u.is_active) throw badRequest('inactive_user', 'Reactivate the account before giving it a password.');
+      await assertMayManageUser(c, ctx, id);
+      return issueTemporaryPassword(c, ctx, id);
+    }));
+    return { data: { temporaryPassword: pw, mustChange: true } };
   });
 
   app.post('/api/v1/admin/users/:id/roles', async (req, reply) => {

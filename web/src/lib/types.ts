@@ -15,6 +15,8 @@ export interface User {
   permissions: Record<string, Scope>;
   fields: string[];
   fieldsOwnOnly: string[];
+  /** Seeded accounts and admin-issued temporary passwords must be changed before anything else. */
+  mustChangePassword: boolean;
 }
 
 export interface Sbu { id: string; code: string; name: string }
@@ -396,6 +398,7 @@ export interface ApprovalRow {
 export interface AdminUser {
   id: string; email: string; display_name: string; is_active: boolean; last_login_at: string | null;
   employee_name: string | null; roles: { code: string; name: string }[];
+  has_password: boolean; must_change_password: boolean; password_changed_at: string | null;
 }
 export interface Role { id: string; code: string; name: string; user_count: number }
 export interface Grant {

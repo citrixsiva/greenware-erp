@@ -215,6 +215,7 @@ export function Shell() {
               <b>{user.displayName}</b>
               <small>{role}</small>
             </div>
+            <Link to="/account/password" className="btn btn--sm btn--ghost">Change password</Link>
             <button type="button" className="btn btn--sm" onClick={logout}>Sign out</button>
           </div>
         </header>

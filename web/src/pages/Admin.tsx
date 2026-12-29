@@ -159,7 +159,9 @@ function UsersTab({ roles, onError }: { roles: Role[]; onError: (m: string) => v
   const [term, setTerm] = useState('');
   const [active, setActive] = useState('all');
   const [role, setRole] = useState('');
-  const [dlg, setDlg] = useState<null | { kind: 'new' } | { kind: 'roles'; user: AdminUser } | { kind: 'drop'; user: AdminUser; code: string }>(null);
+  const [dlg, setDlg] = useState<null | { kind: 'new' } | { kind: 'roles'; user: AdminUser } | { kind: 'drop'; user: AdminUser; code: string }
+    | { kind: 'temp'; user: AdminUser } | { kind: 'tempShown'; user: AdminUser; password: string }>(null);
+  const me = useAuth().user;
 
   const list = usePagedList<AdminUser>(['admin-users'], '/admin/users', {
     q: term || undefined, active, role: role || undefined,
@@ -202,7 +204,7 @@ function UsersTab({ roles, onError }: { roles: Role[]; onError: (m: string) => v
             <div className="table-wrap">
               <table className="t">
                 <thead>
-                  <tr><th>Name</th><th>Email</th><th>Employee</th><th>Roles</th><th>Last signed in</th><th>Status</th>{canEdit ? <th><span className="sr-only">Actions</span></th> : null}</tr>
+                  <tr><th>Name</th><th>Email</th><th>Employee</th><th>Roles</th><th>Last signed in</th><th>Password</th><th>Status</th>{canEdit ? <th><span className="sr-only">Actions</span></th> : null}</tr>
                 </thead>
                 <tbody>
                   {list.rows.map((u) => (
@@ -222,11 +224,20 @@ function UsersTab({ roles, onError }: { roles: Role[]; onError: (m: string) => v
                         </span>
                       </td>
                       <td className="nowrap">{u.last_login_at ? fmtDateTime(u.last_login_at) : <span className="muted">Never</span>}</td>
+                      <td className="nowrap">
+                        {!u.has_password ? <span className="muted">None set</span>
+                          : u.must_change_password ? <span className="chip chip--warn" title="Signed in with a shared or temporary password; must choose their own next time.">Must change</span>
+                          : u.password_changed_at ? <span title="Changed by the user">Own · {fmtDateTime(u.password_changed_at)}</span>
+                          : <span className="muted">Set</span>}
+                      </td>
                       <td><StatusPill value={u.is_active ? 'Live' : 'Rejected'} /></td>
                       {canEdit ? (
                         <td className="nowrap">
                           <span className="row row--tight">
                             <button type="button" className="btn btn--sm" onClick={() => setDlg({ kind: 'roles', user: u })}>Roles</button>
+                            {u.is_active && u.id !== me?.id ? (
+                              <button type="button" className="btn btn--sm" onClick={() => setDlg({ kind: 'temp', user: u })}>Temporary password</button>
+                            ) : null}
                             <button
                               type="button"
                               className={`btn btn--sm${u.is_active ? ' btn--danger' : ''}`}
@@ -251,6 +262,28 @@ function UsersTab({ roles, onError }: { roles: Role[]; onError: (m: string) => v
 
       {dlg?.kind === 'new' ? <NewUserDialog roles={roles} onClose={() => setDlg(null)} onDone={() => { toast.push('ok', 'User created.'); void reload(); }} /> : null}
       {dlg?.kind === 'roles' ? <RolesDialog user={dlg.user} roles={roles} onClose={() => setDlg(null)} onDone={() => { toast.push('ok', 'Role added.'); void reload(); }} /> : null}
+      {dlg?.kind === 'temp' ? (
+        <FormDialog
+          title={`Give ${dlg.user.display_name} a temporary password?`}
+          submitLabel="Create temporary password"
+          onClose={() => setDlg(null)}
+          onSubmit={async () => {
+            const r = await api.post<{ data: { temporaryPassword: string } }>(`/admin/users/${dlg.user.id}/temporary-password`, {});
+            void reload();
+            setTimeout(() => setDlg({ kind: 'tempShown', user: dlg.user, password: r.data.temporaryPassword }), 0);
+          }}
+        >
+          <p>Their current password stops working and every session they have open ends. They must choose their own password the next time they sign in.</p>
+        </FormDialog>
+      ) : null}
+      {dlg?.kind === 'tempShown' ? (
+        <FormDialog title={`Temporary password for ${dlg.user.display_name}`} submitLabel="Done" onClose={() => setDlg(null)} onSubmit={async () => undefined}>
+          <p>Give this to {dlg.user.display_name} in person or by phone. It is shown only once and is not stored anywhere you can read it again.</p>
+          <p className="mono" style={{ fontSize: 20, letterSpacing: 1, userSelect: 'all' }}>{dlg.password}</p>
+          <div><button type="button" className="btn btn--sm" onClick={() => void navigator.clipboard?.writeText(dlg.password).then(() => toast.push('ok', 'Copied.'))}>Copy</button></div>
+          <p className="sub">Do not email it. Signing in with it forces them to choose a new password straight away.</p>
+        </FormDialog>
+      ) : null}
       {dlg?.kind === 'drop' ? (
         <FormDialog
           title={`Remove ${dlg.code} from ${dlg.user.display_name}?`}

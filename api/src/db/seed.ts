@@ -116,11 +116,12 @@ async function main() {
       // new permissions and roles reach an existing database — and an upsert
       // here would silently reset every password to SEED_PASSWORD each time,
       // undoing whatever people had changed theirs to. A user who already has
-      // a credential keeps it; only a new account gets the seed password.
+      // a credential keeps it; only a new account gets the seed password —
+      // flagged so its owner has to replace it at first sign-in.
       await c.query(
         `INSERT INTO gw.settings (key, value) VALUES ($1, $2::jsonb)
          ON CONFLICT (key) DO NOTHING`,
-        [`auth.local.${userId}`, JSON.stringify({ hash: pw })]);
+        [`auth.local.${userId}`, JSON.stringify({ hash: pw, v: 0, mustChange: true })]);
       for (const role of [p.role, ...(EXTRA_ROLES[p.email] ?? [])]) {
         await c.query(
           `INSERT INTO gw.user_roles (user_id, role_id, company_id)

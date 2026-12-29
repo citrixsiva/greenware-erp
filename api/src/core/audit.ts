@@ -1,7 +1,8 @@
 import type pg from 'pg';
 import type { AuthCtx } from './types.js';
 
-type Action = 'create'|'update'|'soft_delete'|'approve'|'reject'|'override'|'grant'|'revoke'|'export'|'download'|'login'|'login_failed';
+type Action = 'create'|'update'|'soft_delete'|'approve'|'reject'|'override'|'grant'|'revoke'|'export'|'download'|'login'|'login_failed'
+  |'password_changed'|'password_change_failed'|'password_reset';
 
 /**
  * Application-level audit for things the database triggers cannot see:

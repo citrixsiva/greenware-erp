@@ -78,6 +78,12 @@ const tokens = new Map<string, string>();
 export async function login(email: string, password = PASSWORD): Promise<string> {
   const cached = tokens.get(email);
   if (cached) return cached;
+  // Seeded accounts must change their password at first sign-in (migration
+  // 006). Suites that are not about passwords sign in as if that were done;
+  // passwords.test.ts covers the gate itself on its own accounts.
+  await sql(
+    `UPDATE gw.settings SET value = value - 'mustChange'
+      WHERE key = (SELECT 'auth.local.' || id FROM gw.users WHERE lower(email) = lower($1))`, [email]);
   const r = await call<{ token: string }>('POST', '/api/v1/auth/login', { body: { email, password } });
   if (r.status !== 200 || !r.body?.token) {
     throw new Error(`login failed for ${email}: ${r.status} ${JSON.stringify(r.body)}`);
