@@ -15,6 +15,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
       { to: '/pipeline', label: 'Pipeline', icon: 'pipeline', perm: 'enquiries.view' },
       { to: '/enquiries', label: 'Enquiries', icon: 'enquiries', perm: 'enquiries.view' },
       { to: '/quotations', label: 'Quotations', icon: 'quotation', perm: 'quotations.view' },
+      { to: '/orders', label: 'Customer POs', icon: 'contract', perm: 'customer_pos.view' },
       { to: '/approvals', label: 'Approvals', icon: 'approvals', perm: 'quotations.approve' },
     ],
   },
@@ -31,6 +32,13 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
       { to: '/procurement', label: 'Procurement', icon: 'procurement', perm: 'procurement_requests.view' },
       { to: '/estimation', label: 'Estimation', icon: 'estimation', perm: 'technical_estimations.view' },
       { to: '/price-history', label: 'Price history', icon: 'price', perm: 'price_history.view' },
+    ],
+  },
+  {
+    label: 'Delivery',
+    items: [
+      { to: '/projects', label: 'Projects', icon: 'estimation', perm: 'projects.view' },
+      { to: '/timesheets', label: 'Timesheets', icon: 'clock', perm: 'projects.view' },
     ],
   },
   {

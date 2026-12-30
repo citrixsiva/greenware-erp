@@ -51,6 +51,7 @@ export const FIELD_MAP: Record<string, Partial<Record<FieldGroup, string[]>>> = 
   technical_estimates:  { service_cost: ['estimated_service_cost', 'travel_cost'] },
   estimate_resources:   { day_rate: ['day_rate'] },
   customer_pos:         { supplier_cost: ['booked_cost'], margin: ['booked_gross_profit','booked_margin_pct'] },
+  customer_po_lines:    { supplier_cost: ['unit_cost', 'line_cost'], margin: ['line_gp', 'line_margin_pct'] },
   cost_price_points:    { supplier_cost: ['unit_cost','unit_cost_base'] },
   sell_price_points:    { supplier_cost: ['unit_cost'], margin: ['margin_pct'], sell_price: ['unit_price','discount_pct'] },
   // Service desk: what we paid for a licence is cost; what the customer pays

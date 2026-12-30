@@ -29,10 +29,12 @@ export const MATRIX: Record<ModuleCode, Record<RoleCode, string>> = {
   supplier_quotes:      { SUPER_ADMIN:'F/A', DIRECTOR:'R/A', SALES_MGR:'R/T', SALES:'R/O', PROCUREMENT:'F/A', TECHNICAL:'N',   SBU_HEAD:'R/S', PM:'N',   ACCOUNTS:'R/A', ADMIN:'N', MARKETING:'N' },
   technical_estimations:{ SUPER_ADMIN:'F/A', DIRECTOR:'R/A', SALES_MGR:'R/T', SALES:'W/O', PROCUREMENT:'N',   TECHNICAL:'F/O', SBU_HEAD:'F/S', PM:'R/O', ACCOUNTS:'N',   ADMIN:'N', MARKETING:'N' },
   quotations:           { SUPER_ADMIN:'F/A', DIRECTOR:'P/A', SALES_MGR:'P/T', SALES:'F/O', PROCUREMENT:'R/A', TECHNICAL:'N',   SBU_HEAD:'R/S', PM:'R/O', ACCOUNTS:'R/A', ADMIN:'N', MARKETING:'N' },
-  customer_pos:         { SUPER_ADMIN:'F/A', DIRECTOR:'R/A', SALES_MGR:'R/T', SALES:'W/O', PROCUREMENT:'R/A', TECHNICAL:'R/S', SBU_HEAD:'R/S', PM:'R/O', ACCOUNTS:'R/A', ADMIN:'N', MARKETING:'N' },
-  projects:             { SUPER_ADMIN:'F/A', DIRECTOR:'R/A', SALES_MGR:'R/T', SALES:'R/O', PROCUREMENT:'R/A', TECHNICAL:'W/O', SBU_HEAD:'F/S', PM:'F/O', ACCOUNTS:'R/A', ADMIN:'N', MARKETING:'N' },
+  // OPR: sales or procurement (Bineesh) record the PO; approve = the OPR decision.
+  customer_pos:         { SUPER_ADMIN:'F/A', DIRECTOR:'P/A', SALES_MGR:'R/A', SALES:'W/O', PROCUREMENT:'W/A', TECHNICAL:'R/S', SBU_HEAD:'R/S', PM:'R/O', ACCOUNTS:'R/A', ADMIN:'N', MARKETING:'N' },
+  projects:             { SUPER_ADMIN:'F/A', DIRECTOR:'R/A', SALES_MGR:'R/A', SALES:'R/O', PROCUREMENT:'R/A', TECHNICAL:'W/O', SBU_HEAD:'F/S', PM:'F/O', ACCOUNTS:'R/A', ADMIN:'N', MARKETING:'N' },
   project_tasks:        { SUPER_ADMIN:'F/A', DIRECTOR:'R/A', SALES_MGR:'N',   SALES:'R/O', PROCUREMENT:'N',   TECHNICAL:'W/O', SBU_HEAD:'F/S', PM:'F/O', ACCOUNTS:'R/A', ADMIN:'N', MARKETING:'N' },
-  signoff:              { SUPER_ADMIN:'F/A', DIRECTOR:'P/A', SALES_MGR:'N',   SALES:'R/O', PROCUREMENT:'N',   TECHNICAL:'W/O', SBU_HEAD:'P/S', PM:'F/O', ACCOUNTS:'R/A', ADMIN:'N', MARKETING:'N' },
+  // approve = closing a project without the customer's sign-off: Siva or Chockas only (decision of 14 Sep 2026).
+  signoff:              { SUPER_ADMIN:'F/A', DIRECTOR:'P/A', SALES_MGR:'P/A', SALES:'R/O', PROCUREMENT:'N',   TECHNICAL:'W/O', SBU_HEAD:'R/S', PM:'W/O', ACCOUNTS:'R/A', ADMIN:'N', MARKETING:'N' },
   supplier_pos:         { SUPER_ADMIN:'F/A', DIRECTOR:'R/A', SALES_MGR:'N',   SALES:'N',   PROCUREMENT:'F/A', TECHNICAL:'N',   SBU_HEAD:'N',   PM:'R/O', ACCOUNTS:'R/A', ADMIN:'N', MARKETING:'N' },
   customer_invoices:    { SUPER_ADMIN:'F/A', DIRECTOR:'P/A', SALES_MGR:'R/T', SALES:'R/O', PROCUREMENT:'N',   TECHNICAL:'N',   SBU_HEAD:'N',   PM:'R/O', ACCOUNTS:'F/A', ADMIN:'N', MARKETING:'N' },
   receipts:             { SUPER_ADMIN:'F/A', DIRECTOR:'R/A', SALES_MGR:'R/T', SALES:'R/O', PROCUREMENT:'N',   TECHNICAL:'N',   SBU_HEAD:'N',   PM:'N',   ACCOUNTS:'F/A', ADMIN:'N', MARKETING:'N' },

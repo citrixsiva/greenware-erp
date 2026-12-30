@@ -548,3 +548,11 @@ tr.muted td { color: var(--ink-3); }
 .kb-body { line-height: 1.6; max-width: 80ch; }
 .h3 { font-size: 13px; font-weight: 600; margin: 0 0 var(--s2); }
 .kv dd .sub { display: block; }
+/* Orders and projects */
+.progress { display: inline-flex; align-items: center; gap: 6px; min-width: 96px; }
+.progress__track { flex: 1; height: 6px; background: var(--line, #dde3e6); border-radius: 3px; overflow: hidden; min-width: 56px; }
+.progress__fill { display: block; height: 100%; background: var(--accent, #1b6b52); }
+.flag-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.flag-list li { display: flex; gap: 8px; align-items: baseline; }
+.diff-down { color: var(--crit, #b3261e); }
+.diff-up { color: var(--ink-3); }

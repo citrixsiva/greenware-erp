@@ -774,8 +774,8 @@ export async function salesRoutes(app: FastifyInstance) {
           throw gateBlocked('No approved quotation yet. Get a quotation version approved (or submitted) on this enquiry, then move it to Submitted.');
       }
       if (b.stage === 'Won') {
-        const ok = await c.query(`SELECT 1 FROM gw.customer_pos WHERE enquiry_id = $1 LIMIT 1`, [id]);
-        if (!ok.rows.length) throw gateBlocked('Record the customer PO and the agreed SOW before marking this won.');
+        const ok = await c.query(`SELECT 1 FROM gw.customer_pos WHERE enquiry_id = $1 AND status <> 'Cancelled' LIMIT 1`, [id]);
+        if (!ok.rows.length) throw gateBlocked('Record the customer PO (Orders → Record PO) before marking this won. Approving its OPR wins the enquiry automatically.');
       }
       if (b.stage === 'Lost') {
         if (!b.lossReasonId) throw gateBlocked('Choose a loss reason before marking this enquiry Lost.');

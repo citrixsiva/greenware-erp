@@ -36,6 +36,11 @@ const Knowledge = lazy(() => import('./pages/Knowledge'));
 const KbArticle = lazy(() => import('./pages/Knowledge').then((m) => ({ default: m.KbArticle })));
 const KbEditor = lazy(() => import('./pages/Knowledge').then((m) => ({ default: m.KbEditor })));
 const SlaSettings = lazy(() => import('./pages/SlaSettings'));
+const Orders = lazy(() => import('./pages/Orders'));
+const OrderDetail = lazy(() => import('./pages/Orders').then((m) => ({ default: m.OrderDetail })));
+const Projects = lazy(() => import('./pages/Projects'));
+const ProjectDetailPage = lazy(() => import('./pages/Projects').then((m) => ({ default: m.ProjectDetailPage })));
+const Timesheets = lazy(() => import('./pages/Timesheets'));
 
 /** The route renders only if the user holds the permission; otherwise a plain explanation, never a blank page. */
 function Gate({ perm, children }: { perm: string; children: ReactNode }) {
@@ -102,6 +107,11 @@ export default function App() {
           <Route path="products" element={<Gate perm="products.view"><Products /></Gate>} />
           <Route path="reports" element={<Gate perm="reports.view"><Reports /></Gate>} />
           <Route path="approvals" element={<Gate perm="quotations.approve"><Approvals /></Gate>} />
+          <Route path="orders" element={<Gate perm="customer_pos.view"><Orders /></Gate>} />
+          <Route path="orders/:id" element={<Gate perm="customer_pos.view"><OrderDetail /></Gate>} />
+          <Route path="projects" element={<Gate perm="projects.view"><Projects /></Gate>} />
+          <Route path="projects/:id" element={<Gate perm="projects.view"><ProjectDetailPage /></Gate>} />
+          <Route path="timesheets" element={<Gate perm="projects.view"><Timesheets /></Gate>} />
           <Route path="tickets" element={<Gate perm="tickets.view"><Tickets /></Gate>} />
           <Route path="tickets/:id" element={<Gate perm="tickets.view"><TicketDetail /></Gate>} />
           <Route path="contracts" element={<Gate perm="contracts.view"><Contracts /></Gate>} />

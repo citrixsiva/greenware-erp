@@ -44,9 +44,35 @@ const TONE: Record<string, string> = {
   Active: 'ok', Upcoming: 'info', Expiring: 'warn', Lapsed: 'crit', Expired: 'crit', Renewed: 'idle', Terminated: 'idle', Draft: 'idle',
   Suspended: 'warn', 'In Review': 'warn', Published: 'ok', Archived: 'idle',
   'To Do': 'idle', Done: 'ok',
+  // orders
+  Submitted: 'warn', Returned: 'crit', Approved: 'ok',
+  // projects and tasks
+  Created: 'info', Planning: 'info', ReadyToStart: 'info', InProgress: 'info', OnHold: 'idle', Delayed: 'crit',
+  ReadyForSignoff: 'warn', SignedOff: 'ok', Completed: 'ok', NotStarted: 'idle', Planned: 'info',
+};
+const LABEL: Record<string, string> = {
+  ReadyToStart: 'Ready to start', InProgress: 'In progress', OnHold: 'On hold', ReadyForSignoff: 'Ready for sign-off',
+  SignedOff: 'Signed off', NotStarted: 'Not started',
 };
 export function ServicePill({ value }: { value: string }) {
-  return <span className={`pill pill--${TONE[value] ?? 'idle'}`}>{value}</span>;
+  return <span className={`pill pill--${TONE[value] ?? 'idle'}`}>{LABEL[value] ?? value}</span>;
+}
+
+/** Red / amber / green as a dot with its word, never colour alone. */
+export function RagDot({ rag }: { rag: string }) {
+  const tone = rag === 'Red' ? 'crit' : rag === 'Amber' ? 'warn' : 'ok';
+  return <span className={`pill pill--${tone}`} title={`Health: ${rag}`}>{rag}</span>;
+}
+
+/** Progress as a thin bar with the number beside it. */
+export function Progress({ pct }: { pct: number }) {
+  const v = Math.max(0, Math.min(100, Math.round(pct)));
+  return (
+    <span className="progress" title={`${v}% complete`}>
+      <span className="progress__track"><span className="progress__fill" style={{ width: `${v}%` }} /></span>
+      <span className="mono">{v}%</span>
+    </span>
+  );
 }
 
 /** Days to expiry as a chip: red once past, amber inside the window. */

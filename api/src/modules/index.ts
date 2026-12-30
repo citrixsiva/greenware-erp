@@ -12,6 +12,8 @@ import { adminRoutes } from './admin.js';
 import { ticketRoutes } from './tickets.js';
 import { serviceAssetRoutes } from './service-assets.js';
 import { knowledgeRoutes } from './knowledge.js';
+import { orderRoutes } from './orders.js';
+import { projectRoutes } from './projects.js';
 
 export async function registerModules(app: FastifyInstance) {
   await app.register(mastersRoutes);
@@ -27,4 +29,6 @@ export async function registerModules(app: FastifyInstance) {
   await app.register(ticketRoutes);
   await app.register(serviceAssetRoutes);
   await app.register(knowledgeRoutes);
+  await app.register(orderRoutes);
+  await app.register(projectRoutes);
 }
