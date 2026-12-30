@@ -179,15 +179,16 @@ export const hashPassword = (pw: string) => argon2.hash(pw, { type: argon2.argon
  * Issue a temporary password for someone else (admin). Bumps the version so
  * every session they hold ends, and forces a change at their next sign-in.
  * The plain password is returned once, to be handed over, and never stored.
+ * `actor` is null only for the console break-glass script (db/reset-password).
  */
-export async function issueTemporaryPassword(c: import('pg').PoolClient, actor: AuthCtx, userId: string): Promise<string> {
+export async function issueTemporaryPassword(c: import('pg').PoolClient, actor: AuthCtx | null, userId: string): Promise<string> {
   const pw = temporaryPassword();
   const cur = (await c.query(`SELECT value FROM gw.settings WHERE key = $1 FOR UPDATE`, [`auth.local.${userId}`])).rows[0]?.value as Credential | undefined;
   const next: Credential = { hash: await hashPassword(pw), v: (cur?.v ?? 0) + 1, mustChange: true };
   await c.query(
     `INSERT INTO gw.settings (key, value, updated_by) VALUES ($1, $2::jsonb, $3)
      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now(), updated_by = EXCLUDED.updated_by`,
-    [`auth.local.${userId}`, JSON.stringify(next), actor.userId]);
+    [`auth.local.${userId}`, JSON.stringify(next), actor?.userId ?? null]);
   await audit(c, actor, { entityType: 'users', entityId: userId, action: 'password_reset' });
   return pw;
 }

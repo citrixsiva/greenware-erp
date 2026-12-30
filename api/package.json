@@ -10,7 +10,8 @@
     "seed": "tsx src/db/seed.ts",
     "test": "tsx --test src/**/*.test.ts",
     "fixtures": "tsx src/db/fixtures.ts",
-    "rescore": "tsx src/db/rescore-leads.ts"
+    "rescore": "tsx src/db/rescore-leads.ts",
+    "reset-password": "tsx src/db/reset-password.ts"
   },
   "dependencies": {
     "fastify": "^5.2.0",
